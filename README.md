@@ -57,16 +57,38 @@ Both input and output are **streams of graph data** in the **RDF (Resource Descr
 
 #### Example Input Graph (Turtle)
 ```turtle
-# Example of RDF input in Turtle syntax
-<http://device1> <http://saref#hasConsumption> "15.2"^^xsd:float .
-<http://device1> <http://saref#isLocatedIn> <http://building1> .
+@PREFIX rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@PREFIX saref: <http://saref.etsi.org/core/> .
+@PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@PREFIX ex:   <http://example.org/demo/> .
+
+ex:Uwm0dxkgf8jd9bmjsq rdf:type saref:Observation ;
+    saref:madeBy ex:byuvdy51ip44lnuqtx ;
+    saref:hasTimestamp "2024-12-30T16:55:33.225Z"^^xsd:dateTime ;
+    saref:hasResult ex:Uwm2wgp6691lqorcj87j .
+
+ex:Uwm2wgp6691lqorcj87j rdf:type saref:PropertyValue ;
+    saref:isValueOfProperty ex:Energy ;
+    saref:hasValue "1.391"^^xsd:float ;
+    saref:isMeasuredIn "kWh"^^xsd:string .
 ```
 
 #### Example Output Graph (Turtle)
 ```turtle
-# Example of RDF anomaly detection report in Turtle syntax
-<http://device1> <http://shacl#hasAnomaly> "true"^^xsd:boolean .
-<http://device1> <http://shacl#anomalyDescription> "Unexpected consumption spike detected" .
+@PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@PREFIX sh:  <http://www.w3.org/ns/shacl#> .
+@PREFIX ex:  <http://example.org/demo/> .
+
+ex:report rdf:type sh:ValidationReport ;
+    sh:conforms false ;
+    sh:result [
+        rdf:type sh:ValidationResult ;
+        sh:resultSeverity sh:Violation ;
+        sh:sourceConstraintComponent sh:InConstraintComponent ;
+        sh:focusNode ex:Uwm0dxkgf8jd9bmjsq ;
+        sh:value "Unknown" ;
+        sh:resultMessage "Observed value deviates too much from expected behaviour: Expected = 26.5, Observed = 32.6 (27.3% > 10%, p = 0.013)" ;
+    ] .
 ```
 
 ---
@@ -92,9 +114,6 @@ This service integrates with the **Semantic Interoperability Framework** via the
 | **System Operator**           | Operator          | Ensures maintenance, operation, development of decentral grid/system |
 | **System Integrator**         | Operator          | Facilitates integration across systems |
 | **Digital System & Infrastructure** | Logical actor | Provides communication among nodes, monitoring, control, optimization, anomaly detection, predictive maintenance |  
-
-#### Diagram of Use Case
-(*Placeholder for diagram if available*)  
 
 ---
 
